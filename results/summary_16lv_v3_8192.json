@@ -1,0 +1,333 @@
+{
+  "label": "16lv_v3_8192",
+  "instance": "16asset_lowvol_hires",
+  "qubo_source": "legacy",
+  "qaoa_common_version": "0.6.3",
+  "qaoa_common": {
+    "version": "0.6.3",
+    "version_source": "pyproject",
+    "commit": "4217d4a04b22273594e96e9e70a86c06dc6f3701",
+    "dirty": false
+  },
+  "n": 16,
+  "k": 8,
+  "variable_names": [
+    "AAPL",
+    "AMZN",
+    "BRK-B",
+    "GOOGL",
+    "HD",
+    "JNJ",
+    "JPM",
+    "KO",
+    "MCD",
+    "MRK",
+    "MSFT",
+    "PEP",
+    "PG",
+    "UNH",
+    "WMT",
+    "XOM"
+  ],
+  "gamma_star": 0.026887218874498374,
+  "beta_star": 1.3831200960884167,
+  "e_optimal": -434.3381886719616,
+  "random_baseline": 0.196380615234375,
+  "approximation_ratios": {
+    "Ideal sim": 0.9904051338577762,
+    "Noisy sim": 0.9772795903351296,
+    "Hardware": 0.9601087288451418
+  },
+  "feasibility_at_best": {
+    "ideal": 0.5521240234375,
+    "noisy": 0.3536376953125,
+    "hardware": 0.2529296875
+  },
+  "solution_quality": {
+    "ideal": {
+      "centre": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 4523.0,
+        "feas_frac": 0.5521240234375,
+        "q": 0.000967367209254345,
+        "q_se": 0.0052360829786177385,
+        "e_feas": -434.0777910112602,
+        "e_all": -430.17077189119817,
+        "best_feas": -434.3381886719616,
+        "p_opt": 0.0001220703125,
+        "p_opt_feas": 0.00022109219544550078,
+        "p_opt_feas_se": 0.00022106775321498604,
+        "enrichment": 2.845456555383595
+      },
+      "ideal_argmin": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 4523.0,
+        "feas_frac": 0.5521240234375,
+        "q": 0.000967367209254345,
+        "q_se": 0.0052360829786177385,
+        "e_feas": -434.0777910112602,
+        "e_all": -430.17077189119817,
+        "best_feas": -434.3381886719616,
+        "p_opt": 0.0001220703125,
+        "p_opt_feas": 0.00022109219544550078,
+        "p_opt_feas_se": 0.00022106775321498604,
+        "enrichment": 2.845456555383595
+      },
+      "own_argmin": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 4523.0,
+        "feas_frac": 0.5521240234375,
+        "q": 0.000967367209254345,
+        "q_se": 0.0052360829786177385,
+        "e_feas": -434.0777910112602,
+        "e_all": -430.17077189119817,
+        "best_feas": -434.3381886719616,
+        "p_opt": 0.0001220703125,
+        "p_opt_feas": 0.00022109219544550078,
+        "p_opt_feas_se": 0.00022106775321498604,
+        "enrichment": 2.845456555383595
+      }
+    },
+    "noisy": {
+      "centre": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 2897.0,
+        "feas_frac": 0.3536376953125,
+        "q": -0.0020526079832428024,
+        "q_se": 0.006556659342123097,
+        "e_feas": -434.07700385531587,
+        "e_all": -424.3725201234658,
+        "best_feas": -434.33480762673844,
+        "p_opt": 0.0,
+        "p_opt_feas": 0.0,
+        "p_opt_feas_se": 0.0,
+        "enrichment": 0.0
+      },
+      "ideal_argmin": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 2897.0,
+        "feas_frac": 0.3536376953125,
+        "q": -0.0020526079832428024,
+        "q_se": 0.006556659342123097,
+        "e_feas": -434.07700385531587,
+        "e_all": -424.3725201234658,
+        "best_feas": -434.33480762673844,
+        "p_opt": 0.0,
+        "p_opt_feas": 0.0,
+        "p_opt_feas_se": 0.0,
+        "enrichment": 0.0
+      },
+      "own_argmin": {
+        "index": 31,
+        "gamma": 0.03211549765907932,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 3014.0,
+        "feas_frac": 0.367919921875,
+        "q": 0.0024016419337257095,
+        "q_se": 0.006381373846120138,
+        "e_feas": -434.07816485468715,
+        "e_all": -424.4698470922368,
+        "best_feas": -434.3381886719616,
+        "p_opt": 0.0001220703125,
+        "p_opt_feas": 0.00033178500331785003,
+        "p_opt_feas_se": 0.00033172995810746414,
+        "enrichment": 4.2700729927007295
+      }
+    },
+    "hardware": {
+      "centre": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 2072.0,
+        "feas_frac": 0.2529296875,
+        "q": 0.03162184990265336,
+        "q_se": 0.007334772165842237,
+        "e_feas": -434.08578109618975,
+        "e_all": -416.8248052128178,
+        "best_feas": -434.33170651906767,
+        "p_opt": 0.0,
+        "p_opt_feas": 0.0,
+        "p_opt_feas_se": 0.0,
+        "enrichment": 0.0
+      },
+      "ideal_argmin": {
+        "index": 24,
+        "gamma": 0.026887218874498374,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 2072.0,
+        "feas_frac": 0.2529296875,
+        "q": 0.03162184990265336,
+        "q_se": 0.007334772165842237,
+        "e_feas": -434.08578109618975,
+        "e_all": -416.8248052128178,
+        "best_feas": -434.33170651906767,
+        "p_opt": 0.0,
+        "p_opt_feas": 0.0,
+        "p_opt_feas_se": 0.0,
+        "enrichment": 0.0
+      },
+      "own_argmin": {
+        "index": 31,
+        "gamma": 0.03211549765907932,
+        "beta": 1.3831200960884167,
+        "total": 8192.0,
+        "feasible": 2206.0,
+        "feas_frac": 0.269287109375,
+        "q": 0.028404656652190823,
+        "q_se": 0.007276637027439952,
+        "e_feas": -434.0849425353971,
+        "e_all": -417.01188621473835,
+        "best_feas": -434.33170651906767,
+        "p_opt": 0.0,
+        "p_opt_feas": 0.0,
+        "p_opt_feas_se": 0.0,
+        "enrichment": 0.0
+      }
+    }
+  },
+  "q_reference": {
+    "e_uniform": -434.077538867186,
+    "e_optimal": -434.3381886719616,
+    "n_feasible": 12870
+  },
+  "run": {
+    "mode": "full",
+    "backend": "ibm_fez",
+    "shots": 8192,
+    "n_points": 7,
+    "gamma_halfwidth": 0.015684836353742834,
+    "beta_halfwidth": 0.4,
+    "halfwidth_rule": "1.6/max|Q|",
+    "p": 1,
+    "normalize": false,
+    "reference_point": "exact",
+    "optimizer": {
+      "method": "exact_powell",
+      "restarts": 16,
+      "seed": 0,
+      "gamma_range": [
+        0.0,
+        0.06159420832709575
+      ],
+      "beta_range": [
+        0.0,
+        3.141592653589793
+      ],
+      "energy": -429.9758179163803,
+      "q": -0.00033401651206277355,
+      "feas_frac": 0.5466704412833702,
+      "at_bound": []
+    },
+    "rep_delay": null,
+    "hardware_job_ids": [
+      "dcpduqks3rfc73bj4e2g"
+    ],
+    "qpu_estimate": {
+      "estimate_s": 110.9,
+      "upper_bound_s": 221.8
+    },
+    "sim_seed": 0,
+    "executors": {
+      "ideal": {
+        "executor": "LocalExecutor",
+        "backend": "aer_simulator",
+        "noise_model": false,
+        "method": "automatic",
+        "device": "GPU",
+        "seed": 0,
+        "optimization_level": 1,
+        "layout": null,
+        "two_qubit_gates": 120,
+        "compiled_hash": "7257951c1900599d",
+        "seconds": 2.325
+      },
+      "noisy": {
+        "executor": "LocalExecutor",
+        "backend": "ibm_fez",
+        "noise_model": true,
+        "method": "statevector",
+        "device": "GPU",
+        "seed": 0,
+        "optimization_level": 1,
+        "layout": [
+          115,
+          99,
+          114,
+          94,
+          95,
+          92,
+          93,
+          91,
+          98,
+          111,
+          110,
+          109,
+          108,
+          107,
+          106,
+          105
+        ],
+        "two_qubit_gates": 582,
+        "compiled_hash": "05d7e0bffb55e5bc",
+        "seconds": 732.52
+      },
+      "hardware": {
+        "executor": "IBMExecutor",
+        "backend": "ibm_fez",
+        "layout": [
+          91,
+          92,
+          111,
+          98,
+          110,
+          109,
+          112,
+          118,
+          129,
+          108,
+          106,
+          105,
+          107,
+          117,
+          124,
+          125
+        ],
+        "layout_chosen_by_transpiler": false,
+        "seed_transpiler": 0,
+        "optimization_level": 3,
+        "rep_delay": null,
+        "two_qubit_gates": 516,
+        "compiled_hash": "d2cd301f72d3349c",
+        "depth": 670,
+        "calibration": "2026-12-27 06:57:08-05:00",
+        "n_jobs": 1,
+        "pub_mode": "parameterized",
+        "seconds": 166.6
+      }
+    },
+    "git": {
+      "commit": "9c83c703477deb6e1ef1eb27695b229fa93a11ab",
+      "dirty": true
+    },
+    "finished": "2026-12-28T17:17:53-0500"
+  }
+}

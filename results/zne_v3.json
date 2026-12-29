@@ -1,0 +1,248 @@
+{
+  "script": "run_zne.py",
+  "version": 3,
+  "backend": "ibm_fez",
+  "shots": 8192,
+  "noise_factors": [
+    1.0,
+    1.5,
+    2.0,
+    3.0
+  ],
+  "extrapolator": "linear",
+  "mitigation": "raw: none; zne: gate-folding ZNE only (no twirling, no measurement mitigation)",
+  "qpu_estimate_s": 43.827427328,
+  "run_date": "2026-12-28",
+  "git": {
+    "commit": "ed965c49c5b6cd44655fa327537f35f14513c846",
+    "dirty": true
+  },
+  "instances": [
+    {
+      "label": "6lv_v3_8192",
+      "grid_summary": "results/summary_6lv_v3_8192.json",
+      "seed_transpiler": 0,
+      "instance": "6asset_lowvol_hires_unnorm",
+      "k": 3,
+      "gamma": 0.19510822100381647,
+      "beta": 1.3188203329484813,
+      "e_ideal": -16.029715498068015,
+      "e_opt": -16.885078379950897,
+      "observable_terms": 22,
+      "compiled": {
+        "layout": [
+          111,
+          110,
+          98,
+          112,
+          91,
+          109
+        ],
+        "two_qubit_gates": 57,
+        "depth": 170,
+        "duration_s": 4.704000000000004e-06,
+        "compiled_hash": "dead88a007715ba0",
+        "matches_grid": true
+      },
+      "status": "done",
+      "job_raw": "dcpellks3rfc73bj57ug",
+      "job_zne": "dcpellkf4m3s73cn4khg",
+      "e_raw": -15.597872023682656,
+      "std_raw": 0.039312694563460364,
+      "e_zne": -15.769464772106836,
+      "std_zne": 0.05361311403473215,
+      "std_zne_source": "ensemble_stds_noise_factors",
+      "zne_fit": "linear, weighted least squares on the total energy",
+      "noise_factors": [
+        1.0,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "evs_noise_factors": [
+        -15.606979142758611,
+        -15.517118758530419,
+        -15.411038188731965,
+        -15.268472809531161
+      ],
+      "stds_noise_factors": [
+        0.039310009076242616,
+        0.03933564394699558,
+        0.03936629768320862,
+        0.03940520327163941
+      ],
+      "e_zne_runtime": -15.7698308181468,
+      "std_zne_runtime": null,
+      "evs_extrapolated_runtime": [
+        [
+          -15.7698308181468,
+          -15.599917697085925,
+          -15.514961136555488,
+          -15.430004576025052,
+          -15.260091454964174
+        ]
+      ],
+      "zne_change": -0.17159274842417993,
+      "zne_change_std": 0.06648198214810626,
+      "zne_change_pct": -1.1001035792808544,
+      "noise_gap": 0.4318434743853583,
+      "gap_recovered": 0.3973494069081568,
+      "zne_1x_minus_raw": -0.009107119075954628
+    },
+    {
+      "label": "8lv_v3_8192",
+      "grid_summary": "results/summary_8lv_v3_8192.json",
+      "seed_transpiler": 0,
+      "instance": "8asset_lowvol_hires",
+      "k": 4,
+      "gamma": 0.10169895857032028,
+      "beta": 2.9096213938970976,
+      "e_ideal": -44.83575380628205,
+      "e_opt": -46.26534326414802,
+      "observable_terms": 37,
+      "compiled": {
+        "layout": [
+          110,
+          111,
+          112,
+          98,
+          109,
+          118,
+          129,
+          130
+        ],
+        "two_qubit_gates": 95,
+        "depth": 201,
+        "duration_s": 5.600000000000005e-06,
+        "compiled_hash": "bf274893261c7ce6",
+        "matches_grid": true
+      },
+      "status": "done",
+      "job_raw": "dcpellu3bgfs73e1cqmg",
+      "job_zne": "dcpellpkg2os73et8a60",
+      "e_raw": -43.600833082013736,
+      "std_raw": 0.08409635326162636,
+      "e_zne": -44.032049773291476,
+      "std_zne": 0.11461672052266234,
+      "std_zne_source": "ensemble_stds_noise_factors",
+      "zne_fit": "linear, weighted least squares on the total energy",
+      "noise_factors": [
+        1.0,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "evs_noise_factors": [
+        -43.74507394004968,
+        -43.530158608408,
+        -43.30614779343798,
+        -43.083693817822
+      ],
+      "stds_noise_factors": [
+        0.08407600231231933,
+        0.08410270047543233,
+        0.08414131034339006,
+        0.0841643572605862
+      ],
+      "e_zne_runtime": -44.03284167854628,
+      "std_zne_runtime": null,
+      "evs_extrapolated_runtime": [
+        [
+          -44.03284167854628,
+          -43.704261517741095,
+          -43.53997143733847,
+          -43.37568135693583,
+          -43.0471011961306
+        ]
+      ],
+      "zne_change": -0.43121669127774,
+      "zne_change_std": 0.14215902804702324,
+      "zne_change_pct": -0.9890102110356831,
+      "noise_gap": 1.2349207242683136,
+      "gap_recovered": 0.3491857273131718,
+      "zne_1x_minus_raw": -0.14424085803594267
+    },
+    {
+      "label": "8tsla_v3_8192",
+      "grid_summary": "results/summary_8tsla_v3_8192.json",
+      "seed_transpiler": 0,
+      "instance": "8asset_tsla_hires",
+      "k": 4,
+      "gamma": 0.0832782988683401,
+      "beta": 2.9096236005370306,
+      "e_ideal": -54.80509933876647,
+      "e_opt": -56.56299575921959,
+      "observable_terms": 37,
+      "compiled": {
+        "layout": [
+          110,
+          111,
+          112,
+          98,
+          109,
+          118,
+          129,
+          130
+        ],
+        "two_qubit_gates": 95,
+        "depth": 201,
+        "duration_s": 5.600000000000005e-06,
+        "compiled_hash": "f2646f033bee3039",
+        "matches_grid": true
+      },
+      "status": "done",
+      "job_raw": "dcpelm1kg2os73et8a70",
+      "job_zne": "dcpelm4f4m3s73cn4ki0",
+      "e_raw": -53.50080694836963,
+      "std_raw": 0.10266979978398384,
+      "e_zne": -53.96432711418256,
+      "std_zne": 0.13994342287611974,
+      "std_zne_source": "ensemble_stds_noise_factors",
+      "zne_fit": "linear, weighted least squares on the total energy",
+      "noise_factors": [
+        1.0,
+        1.5,
+        2.0,
+        3.0
+      ],
+      "evs_noise_factors": [
+        -53.62437792590186,
+        -53.23478309738245,
+        -52.97313002541376,
+        -52.706773621847304
+      ],
+      "stds_noise_factors": [
+        0.10264862862772522,
+        0.10271097512779867,
+        0.10274281855271379,
+        0.10275706497602581
+      ],
+      "e_zne_runtime": -53.96536084357037,
+      "std_zne_runtime": null,
+      "evs_extrapolated_runtime": [
+        [
+          -53.96536084357037,
+          -53.5227850479414,
+          -53.3014971501269,
+          -53.08020925231242,
+          -52.637633456683474
+        ]
+      ],
+      "zne_change": -0.46352016581293043,
+      "zne_change_std": 0.1735662680187824,
+      "zne_change_pct": -0.8663797655617523,
+      "noise_gap": 1.3042923903968386,
+      "gap_recovered": 0.35538056437782456,
+      "zne_1x_minus_raw": -0.12357097753223201
+    }
+  ],
+  "status": "done",
+  "qaoa_common": {
+    "version": "0.6.3",
+    "version_source": "pyproject",
+    "commit": "4217d4a04b22273594e96e9e70a86c06dc6f3701",
+    "dirty": false
+  },
+  "calibration": "2026-12-27 06:57:08-05:00",
+  "analysis_version": 2
+}
