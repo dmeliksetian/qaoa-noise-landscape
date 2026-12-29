@@ -20,10 +20,12 @@ Code and results for:
 
 ```
 .
-├── src/                    # IBM executor and settings
+├── src/                    # IBM executor, settings and the grid analysis
 ├── run_experiment.py       # QAOA grid experiment runner (sim / noisy sim / hardware)
 ├── run_zne.py              # Zero-noise extrapolation (Estimator) at the grid reference point
 ├── run_figures.py          # Figures of paper version 1
+├── scripts/                # Rebuilds the tables and figures of version 3
+├── tests/                  # Tests of the grid analysis
 ├── figures/                # Figures of the paper (version 3: fig_v3_*)
 ├── circuits/               # Logical and transpiled circuit diagrams
 ├── results/                # Summaries and calibration snapshots
@@ -160,6 +162,7 @@ also save the device calibration as `results/backend_props_<label>_<date>.json`.
 |-------|----------|
 | `results/summary_<instance>_v3_<shots>.json` | **Version 3 grids** (2026-12-28): settings, job ID, reference point, per-condition summaries. `6lv`, `8lv`, `8tsla`, `12lv`, `12hv`, `16lv`, `16hv` are the instances in the table above |
 | `results/backend_props_<instance>_v3_*.json` | Device calibration snapshot for each version 3 grid |
+| `results/paper_v3.json`, `figures/paper_v3_tables.tex` | Every number and the results-table rows of paper version 3, written by `scripts/paper_v3.py` |
 | `results/zne_v3.json`, `figures/fig_zne_v3.png` | ZNE at the centres of the version 3 grids (2026-12-28) |
 | `results/summary_<instance>[_4096shots\|_8192shots].json`, other `backend_props_*.json` | Version 2 grids (old cost layer) and their calibration snapshots |
 | `results/wp0_convergence.json`, `results/wp0_ops_violation_cost.json` | Follow-up analyses of the version 2 grids |
@@ -195,6 +198,24 @@ The per-point grid files (`results/grids_*.npz`, including raw shot counts)
 are too large for this repository. They are archived on Zenodo: version 3 at
 [doi:10.5281/zenodo.25733208](https://doi.org/10.5281/zenodo.25733208), version 2 (old
 cost layer) at [doi:10.5281/zenodo.23040298](https://doi.org/10.5281/zenodo.23040298).
+
+### Rebuilding the tables and figures of version 3
+
+Download `qaoa-noise-landscape-grids-v3.zip` from the version 3 record, then:
+
+```
+unzip qaoa-noise-landscape-grids-v3.zip -d zenodo_v3
+python scripts/paper_v3.py --results zenodo_v3      # a few minutes, no QPU or simulator jobs
+python -m pytest tests                              # GRIDS_V3=zenodo_v3 also checks the paper's LSC table
+```
+
+It writes `results/paper_v3.json` (every number, including the bootstrap intervals),
+`figures/paper_v3_tables.tex` (rows of the results tables) and the four
+`figures/fig_v3_*.pdf` (same data as in the submitted paper, slightly different fonts; use
+`--out` to keep the submitted files). The calculations are in `src/grid_analysis.py`. The intervals
+cover shot noise only, not device drift. The grid files store the counts as pickled
+Python objects, so only open files from a source you trust. This code was added after release
+3.0.0, the release cited in the paper.
 
 ---
 
