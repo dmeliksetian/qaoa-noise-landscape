@@ -36,13 +36,9 @@ arxiv-build/
 .vscode/
 
 # Raw grid data — large binary files (~0.4–0.5 MB each), reproducible
-# from run_experiment.py. Track JSON summaries instead.
+# from run_experiment.py except for hardware runs; archived on Zenodo
+# (all versions: doi:10.5281/zenodo.23040297). Track JSON summaries instead.
 results/*.npz
-
-# Pre-built QUBO instance files — reproducible from prepare_portfolio.py.
-# Track the sidecar .json metadata files; ignore the .npz binaries.
-instances/*.npz
-
 
 # Superseded / scratch results (non-hires 6-asset, initial prototype)
 results/grids.npz
