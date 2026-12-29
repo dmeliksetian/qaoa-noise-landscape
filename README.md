@@ -1,6 +1,6 @@
 # QAOA Noise Landscape
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23040298.svg)](https://doi.org/10.5281/zenodo.23040298)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25733208.svg)](https://doi.org/10.5281/zenodo.25733208)
 
 Code and results for:
 
@@ -11,8 +11,8 @@ Code and results for:
 > version 2 were run with a cost layer that does not match the Hamiltonian stated
 > in the paper: `RZ(γ·Q_ii)` and `RZZ(γ·Q_ij/2)` (qaoa-common 0.1.x). The error was
 > fixed in qaoa-common 0.2.0. All 14 `ibm_fez` grids were repeated on 2026-12-28 with
-> the corrected circuit, for version 3 of the paper (in preparation). Use the files
-> named `*_v3_*`. The version 2 results are kept here for the record.
+> the corrected circuit, for version 3 of the paper. Use the files named `*_v3_*`.
+> The version 2 results are kept here for the record.
 
 ---
 
@@ -24,10 +24,10 @@ Code and results for:
 ├── run_experiment.py       # QAOA grid experiment runner (sim / noisy sim / hardware)
 ├── run_zne.py              # Zero-noise extrapolation (Estimator) at the grid reference point
 ├── run_figures.py          # Figures of paper version 1
-├── figures/                # Figures of paper versions 1 and 2, and the ZNE rerun
+├── figures/                # Figures of the paper (version 3: fig_v3_*)
 ├── circuits/               # Logical and transpiled circuit diagrams
 ├── results/                # Summaries and calibration snapshots
-└── paper/                  # LaTeX source and PDF of the preprint (version 2)
+└── paper/                  # LaTeX source and PDF of the preprint (version 3)
 ```
 
 Shared code (QUBO builder, circuit factory, plotting) and the problem
@@ -132,7 +132,7 @@ The settings of each archived grid, including the reference point, the physical 
 (`--layout`) and the job ID, are in the `run` entry of `results/summary_<label>.json`.
 
 The circuits of version 2 cannot be reproduced with this code, because the cost layer
-was corrected. They need qaoa-common 0.1.0 and the version 2 release of this repository.
+was corrected. They need qaoa-common 0.1.0 and release 2.0.0 of this repository.
 
 Execution (since qaoa-common 0.6.2): the template is compiled once per condition and
 every grid point is bound to it, so all points of a condition share one layout and
@@ -192,9 +192,9 @@ python run_zne.py --refetch results/zne_ibm_fez_<date>.json   # redo the analysi
 ### Data availability
 
 The per-point grid files (`results/grids_*.npz`, including raw shot counts)
-are too large for this repository. The version 2 files are archived on Zenodo:
-[doi:10.5281/zenodo.23040298](https://doi.org/10.5281/zenodo.23040298). The version 3
-files will be published there as a new version, together with version 3 of the paper.
+are too large for this repository. They are archived on Zenodo: version 3 at
+[doi:10.5281/zenodo.25733208](https://doi.org/10.5281/zenodo.25733208), version 2 (old
+cost layer) at [doi:10.5281/zenodo.23040298](https://doi.org/10.5281/zenodo.23040298).
 
 ---
 

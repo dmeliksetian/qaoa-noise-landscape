@@ -1,6 +1,8 @@
 % ============================================================
-% arXiv:2604.19426 v2 -- reframed after the NERSC QCAN Phase 1 scaling study.
+% arXiv:2604.19426 v3.
 % v1 (April 2026) introduced Landscape Span Compression (LSC) from an n=6-8 pilot.
+% v2 (September 2026) reported a scaling study to n=16, run with a wrong cost layer.
+% v3 repeats that study with the corrected circuit and adds confidence intervals.
 % ============================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -45,27 +47,28 @@ We study how hardware noise changes the $p{=}1$ Quantum Approximate
 Optimization Algorithm (QAOA) landscape for cardinality-constrained
 portfolio problems on \textit{ibm\_fez} (IBM Heron r2): seven instances
 from $n{=}6$ to $16$ qubits, each on a $7{\times}7$ parameter grid at
-4{,}096 and 8{,}192 shots per point. The first version of this paper
-proposed Landscape Span Compression (LSC), the fractional loss of energy
-range across the grid, as a device benchmark, based on stable values of
-0.24--0.30 at $n{\le}8$. The larger study shows why that does not hold.
-Hardware LSC rises to 0.72--0.81 at $n{=}16$, growing with circuit size
-($R^2{=}0.96$ and $0.88$ for an exponential decay in CZ count). Because
-the landscape energy averages over all shots, it is nearly linear in the
-feasible fraction, and a statistic built only from that fraction
-reproduces LSC (Pearson $r{=}0.954$). For these penalty-encoded problems,
-landscape compression is a circuit-fidelity effect expressed as loss of
-feasible samples, as noise-flattening models of QAOA predict. The same
-mechanism biases the usual test of parameter transfer: grid verdicts on
-whether the optimum moves agree across shot counts for only 2 of 7
-instances, and hardware optima move toward higher feasibility. Even in
-noiseless simulation, $p{=}1$ QAOA samples the feasible set of these
-instances almost uniformly, so best-feasible approximation ratios
-($\geq0.9993$) are uninformative and the only effect noise can remove is
-a raised feasible fraction. We withdraw the benchmark and noise-model-gap
-claims of the first version, correct its solution-quality figures, and
-describe a protocol that separates feasibility loss from solution
-quality.
+4{,}096 and 8{,}192 shots per point. This version replaces all grid data
+of version~2, whose circuits applied a cost layer that did not match the
+stated Hamiltonian. The new grids use the correct layer, are centred on
+exactly optimized parameters, and carry bootstrap confidence intervals.
+Landscape Span Compression (LSC), the fractional loss of energy range
+across the grid, was proposed in version~1 as a device benchmark. It
+rises from about 0.30 at $n{=}6$ to 0.69--0.73 at $n{=}16$, so it
+follows circuit size and is not a device property. In these
+penalty-encoded problems almost all of the energy variance comes from
+constraint violation, so LSC measures how noise flattens constraint
+satisfaction and says almost nothing about the portfolio objective: a
+statistic that uses only the violation matches every hardware LSC value
+to within 0.003. The hardware landscapes are close to scaled copies of
+the ideal ones, as noise-flattening models of QAOA predict. The
+hardware minimum lies at the ideal optimum in 11 of 14 grids; the three
+exceptions are one grid step away, and pooling both runs does not
+resolve them clearly. Even in noiseless simulation, $p{=}1$ QAOA samples
+the feasible set of these instances almost uniformly, so best-feasible
+approximation ratios ($\geq0.9997$) are uninformative and the main effect
+noise can remove is a raised feasible fraction. We list the
+corrections to both earlier versions and describe a protocol that
+separates feasibility loss from solution quality.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -111,22 +114,26 @@ Landscape Span Compression (LSC), the fractional loss of energy range
 over a parameter grid, and proposed it as a device benchmark after
 observing stable hardware values of 0.24--0.30 for three instances at
 $n\in\{6,8\}$ on \textit{ibm\_fez}. It also reported that the classical
-optimum transferred to hardware in every case ($\OPS{=}0$). This version
-reports a scaling study to $n{=}16$ under a NERSC QCAN allocation, with
-every instance measured at two shot counts. Its findings replace the
-first version's central claims:
+optimum transferred to hardware in every case ($\OPS{=}0$). Version~2~\cite{meliksetian2026v2} reported a scaling study to
+$n{=}16$ under a NERSC QCAN allocation, with every instance measured at
+two shot counts, and withdrew the benchmark claim. After it was posted we
+found that its circuits did not implement the stated cost Hamiltonian.
+This version repeats the full study with the corrected circuit. The main
+findings are:
 
 \begin{itemize}
   \item Hardware LSC grows with circuit size (qubit number, CZ count
         and depth rise together here); it is not a device-level quantity
         (Section~\ref{sec:lsc-scaling}).
-  \item On these instances the growth is almost entirely the loss of
-        feasible samples,
+  \item On these instances the growth is almost entirely a loss of
+        constraint satisfaction,
         consistent with the noise-flattening model applied to a
         penalty-encoded QUBO (Sections~\ref{sec:feasibility}
         and~\ref{sec:theory}).
-  \item Grid-based tests of parameter transfer are not reproducible at
-        this resolution and are themselves biased toward feasibility
+  \item Grid-based tests of parameter transfer are not fully
+        reproducible: 4 of 7 instances give the same verdict at both
+        shot counts, and the exceptions are shifts of one grid step that
+        the data do not clearly resolve
         (Section~\ref{sec:ops}).
   \item Even without noise, $p{=}1$ QAOA does not concentrate probability
         within the feasible set of these instances, so best-feasible
@@ -134,8 +141,9 @@ first version's central claims:
         no within-feasible advantage to erode (Section~\ref{sec:ar}).
 \end{itemize}
 
-Section~\ref{sec:v1} lists every claim of the first version and its
-status. We report these results as an experience study because the way
+Section~\ref{sec:v2} lists the corrections to version~2, and
+Section~\ref{sec:v1} the claims of the first version and their status.
+We report these results as an experience study because the way
 a small-$n$ characterization fails at larger $n$ is directly useful to
 practitioners who characterize devices or transfer parameters from
 simulation.
@@ -163,24 +171,24 @@ fraction 31\%, 27\%, 23\% and 20\% of all bitstrings for $n{=}6$, 8, 12
 and 16.
 
 \begin{table*}[t]
-\caption{Instances and transpiled hardware circuits on \textit{ibm\_fez}.
-Low-vol and high-vol use lower- and higher-volatility ticker sets; 8~TSLA
-is the high-volatility $n{=}8$ instance of the first version. CZ count and
-depth are for the actual hardware job at each shot count.}
+\caption{Instances, exact reference points and transpiled hardware
+circuits on \textit{ibm\_fez}. Low-vol and high-vol use lower- and
+higher-volatility ticker sets; 8~TSLA is the high-volatility $n{=}8$
+instance of the first version. The 4{,}096- and 8{,}192-shot runs of an
+instance used the same compiled circuit on the same qubits.}
 \label{tab:instances}
 \begin{center}
-\begin{tabular}{@{}lccclcc@{}}
+\begin{tabular}{@{}lccclccc@{}}
 \toprule
-& & & & & \multicolumn{2}{c}{\textbf{CZ count / depth}} \\
-\textbf{Instance} & $n$ & $\binom{n}{k}$ & $E^*$ & \textbf{Tickers} & \textbf{4{,}096 sh.} & \textbf{8{,}192 sh.} \\
+\textbf{Instance} & $n$ & $\binom{n}{k}$ & $E^*$ & \textbf{Tickers} & $\gamma^*$ & $\beta^*$ & \textbf{CZ / depth} \\
 \midrule
-6 low-vol   & 6  & 20       & $-16.885$   & AAPL MSFT JPM XOM JNJ AMZN            & 50 / 143  & 50 / 121 \\
-8 low-vol   & 8  & 70       & $-46.265$   & 6 low-vol + GOOGL BRK-B               & 103 / 217 & 91 / 188 \\
-8 TSLA      & 8  & 70       & $-56.563$   & 6 low-vol + TSLA IBM                  & 97 / 200  & 93 / 204 \\
-12 low-vol  & 12 & 924      & $-156.361$  & 8 low-vol + PG KO WMT MRK             & 247 / 366 & 279 / 503 \\
-12 high-vol & 12 & 924      & $-264.648$  & 6 low-vol + TSLA IBM NVDA META COIN PLTR & 246 / 421 & 242 / 407 \\
-16 low-vol  & 16 & 12{,}870 & $-434.338$  & 12 low-vol + PEP UNH HD MCD           & 530 / 754 & 529 / 782 \\
-16 high-vol & 16 & 12{,}870 & $-1134.467$ & 12 high-vol + AMD TSM XYZ RIVN        & 500 / 622 & 493 / 720 \\
+6 low-vol   & 6  & 20       & $-16.885$   & AAPL MSFT JPM XOM JNJ AMZN            & 0.1951 & 1.3188 & 57 / 171 \\
+8 low-vol   & 8  & 70       & $-46.265$   & 6 low-vol + GOOGL BRK-B               & 0.1017 & 2.9096 & 95 / 202 \\
+8 TSLA      & 8  & 70       & $-56.563$   & 6 low-vol + TSLA IBM                  & 0.0833 & 2.9096 & 95 / 202 \\
+12 low-vol  & 12 & 924      & $-156.361$  & 8 low-vol + PG KO WMT MRK             & 0.0510 & 1.3654 & 231 / 335 \\
+12 high-vol & 12 & 924      & $-264.648$  & 6 low-vol + TSLA IBM NVDA META COIN PLTR & 0.0301 & 1.3655 & 231 / 335 \\
+16 low-vol  & 16 & 12{,}870 & $-434.338$  & 12 low-vol + PEP UNH HD MCD           & 0.0269 & 1.3831 & 516 / 670 \\
+16 high-vol & 16 & 12{,}870 & $-1134.467$ & 12 high-vol + AMD TSM XYZ RIVN        & 0.0103 & 1.3832 & 516 / 670 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -190,22 +198,62 @@ depth are for the actual hardware job at each shot count.}
 
 We run $p{=}1$ QAOA from $|{+}\rangle^{\otimes n}$ with cost unitary
 $e^{-i\gamma H_C}$ and transverse-field mixer $e^{-i\beta\sum_i X_i}$.
-A reference point $(\gamma^*,\beta^*)$ is found by multi-start COBYLA
-on the noiseless simulator and then fixed. The landscape is sampled on a
-$7{\times}7$ grid centred on $(\gamma^*,\beta^*)$ with half-width
-0.4\,rad (spacing 0.133\,rad) under three conditions: noiseless
-simulation, simulation with the calibration noise model
-(\texttt{AerSimulator.from\_backend}), and hardware. Hardware runs used
-\textit{ibm\_fez} (Heron r2, 156 qubits) through \texttt{SamplerV2} in
-batch mode, with circuits transpiled to $\{CZ, R_Z, SX, X\}$ at
-optimization level~3. Every instance was run at both 4{,}096 and 8{,}192
-shots per grid point with the same fixed $(\gamma^*,\beta^*)$. Table~\ref{tab:instances}
-gives the transpiled CZ count and depth of every hardware job, from 50
-CZ at $n{=}6$ to 493--530 at $n{=}16$; placement was left to the
-transpiler, so counts differ slightly between runs of the same instance.
-The 4{,}096-shot runs at $n{\le}8$ are the pilot runs of the first
-version; the remaining runs used 1{,}006\,s of QPU time under the NERSC
-allocation.
+With $x_i=(1-Z_i)/2$ and symmetric $Q$, the cost Hamiltonian is, up to a
+constant,
+\begin{equation}
+  H_C = -\sum_i \tfrac12\Big(Q_{ii}+\sum_{j\ne i}Q_{ij}\Big) Z_i
+        + \sum_{i<j} \tfrac12 Q_{ij}\, Z_i Z_j .
+  \label{eq:ising}
+\end{equation}
+The reference point $(\gamma^*,\beta^*)$ minimizes the exact statevector
+expectation (bounded Powell search, 16 starts). The landscape is sampled
+on a $7{\times}7$ grid centred on $(\gamma^*,\beta^*)$. The half-width in
+$\beta$ is 0.4\,rad. The half-width in $\gamma$ is
+$1.6/\max_{ij}|Q_{ij}|$, from 0.170 at $n{=}6$ to 0.0060 for 16
+high-vol, so that the window covers a comparable phase range as the scale
+of $Q$ grows.
+
+Each grid is measured under three conditions: noiseless simulation,
+simulation with the calibration noise model
+(\texttt{NoiseModel} of \textit{ibm\_fez}), and hardware. Hardware runs
+used \textit{ibm\_fez} (Heron r2, 156 qubits) through \texttt{SamplerV2},
+with circuits transpiled to $\{CZ, R_Z, SX, X\}$ at optimization level~3.
+All 49 points of a grid ran in one job from one parameterized compiled
+circuit, and both shot counts of an instance used the same circuit and
+physical qubits (Table~\ref{tab:instances}). All 14 grids were taken on
+2026-12-28 within about two hours; the two runs of an instance were
+submitted 2--15 minutes apart. Table~\ref{tab:jobs} lists the job IDs.
+
+The noise model used the newest calibration the backend reported, which
+was about 33 hours old at the first job. Its circuits were compiled
+separately, at optimization level~1 and with a different layout. The two
+layouts share 5 of 6, 5 of 8, 8 of 12 and 10 of 16 qubits at $n{=}6$, 8,
+12 and 16, and the noise-model circuits have 57, 119, 315 and 582 CZ gates.
+It is therefore a
+prediction for a typical compilation, not a simulation of the hardware
+circuit.
+
+\begin{table*}[t]
+\caption{IBM job IDs, all on \textit{ibm\_fez}, 2026-12-28. Times are
+UTC submission times decoded from the job IDs.}
+\label{tab:jobs}
+\begin{center}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Instance} & \textbf{Grid, 4{,}096 shots} & \textbf{Grid, 8{,}192 shots} & \textbf{ZNE, unmitigated} & \textbf{ZNE, folded} \\
+\midrule
+6 low-vol   & \texttt{dcpcvjcf4m3s73cn2kcg} (21:08) & \texttt{dcpd19cs3rfc73bj39d0} (21:12) & \texttt{dcpellks3rfc73bj57ug} & \texttt{dcpellkf4m3s73cn4khg} \\
+8 low-vol   & \texttt{dcpd7hhkg2os73et6hvg} (21:25) & \texttt{dcpd8mkf4m3s73cn2u10} (21:27) & \texttt{dcpellu3bgfs73e1cqmg} & \texttt{dcpellpkg2os73et8a60} \\
+8 TSLA      & \texttt{dcpda2ss3rfc73bj3j1g} (21:30) & \texttt{dcpdav1kg2os73et6ll0} (21:32) & \texttt{dcpelm1kg2os73et8a70} & \texttt{dcpelm4f4m3s73cn4ki0} \\
+12 low-vol  & \texttt{dcpdd1ks3rfc73bj3lvg} (21:37) & \texttt{dcpdfd9kg2os73et6qk0} (21:42) & -- & -- \\
+12 high-vol & \texttt{dcpdhmcs3rfc73bj3s7g} (21:47) & \texttt{dcpdjikf4m3s73cn3bkg} (21:51) & -- & -- \\
+16 low-vol  & \texttt{dcpdo14f4m3s73cn3i1g} (22:00) & \texttt{dcpduqks3rfc73bj4e2g} (22:15) & -- & -- \\
+16 high-vol & \texttt{dcpe37ks3rfc73bj4itg} (22:24) & \texttt{dcpeace3bgfs73e1cc6g} (22:39) & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
 
 \subsection{Quantities}
 \label{sec:quantities}
@@ -235,6 +283,13 @@ also shot-sampled. From $L$ we compute:
         used the shot-averaged $L$ in the numerator.
 \end{itemize}
 
+Every LSC value carries a 95\% percentile bootstrap interval: the counts
+at each grid point are resampled, for the condition and the ideal
+reference together, and LSC is recomputed 1{,}000 times. In simulated
+repetitions these intervals covered the true value 94--97\% of the time.
+They describe shot noise only, not calibration drift or the choice of
+qubits.
+
 % ============================================================
 \section{Results}
 \label{sec:results}
@@ -243,79 +298,88 @@ also shot-sampled. From $L$ we compute:
 \label{sec:lsc-scaling}
 
 Table~\ref{tab:lsc} gives LSC for all seven instances. Hardware LSC
-rises from 0.23--0.32 at $n{\le}8$ to 0.72--0.81 at $n{=}16$ at both
-shot counts, and the calibration noise model shows the same trend at
-lower values. Fitting $1-\LSC_\mathrm{hw} = e^{-k N_{CZ}}$ across the
-seven instances gives $k = 0.00298 \pm 0.00028$ per CZ ($R^2{=}0.959$)
-at 4{,}096 shots and $k = 0.00261 \pm 0.00044$ ($R^2{=}0.876$) at 8{,}192
-shots (Fig.~\ref{fig:cz}). The metric also saturates: the $n{=}16$
-points barely exceed the $n{=}12$ points despite about twice the CZ
-count, as expected for a quantity bounded by~1. The stability seen at
-$n{\le}8$ reflected a narrow range of circuit sizes. Because qubit
-number, CZ count and depth increase together across these instances,
-the fit cannot say which of them drives the growth; CZ count is simply
-the natural proxy for accumulated error. The calibration noise model
-gives a lower LSC than hardware at every point in Table~\ref{tab:lsc}:
-it consistently overestimates circuit fidelity.
+rises from 0.29--0.38 at $n{\le}8$ to 0.49--0.52 at $n{=}12$ and
+0.69--0.73 at $n{=}16$. The two shot counts agree within shot noise for
+six instances. For 16 low-vol they differ (0.725 and 0.692, 3.1 standard
+errors), although the runs used the same circuit and qubits 15 minutes
+apart, so shot noise is probably not the only source of run-to-run change.
 
-\begin{table}[htbp]
-\caption{LSC on \textit{ibm\_fez}, $7{\times}7$ grid. ``n'': calibration
-noise model; ``hw'': hardware.}
+A decay with no offset, $1-\LSC_\mathrm{hw} = e^{-k N_{CZ}}$, which
+version~2 reported, describes the new data poorly ($R^2{=}0.67$ and 0.59
+at 4{,}096 and 8{,}192 shots). Allowing a prefactor,
+$1-\LSC_\mathrm{hw} = A\,e^{-k N_{CZ}}$, gives $R^2{=}0.996$ and 0.991
+with $A{=}0.770\pm0.010$ and $0.761\pm0.014$, and
+$k{=}0.00195\pm0.00006$ and $0.00183\pm0.00009$ per CZ
+(Fig.~\ref{fig:cz}). We chose this form after seeing the data, and the
+instances provide only four distinct gate counts, so it is a description
+and not a tested law. Because qubit number, CZ count and depth increase
+together, the fit also cannot say which of them drives the growth.
+
+The noise model gives a lower LSC than hardware in all 14 grids, by
+0.11--0.25, even though its circuits have as many or more CZ gates. It
+overestimates the fidelity of these circuits.
+
+\begin{table*}[t]
+\caption{LSC on \textit{ibm\_fez}, $7{\times}7$ grid, with 95\% bootstrap
+intervals (shot noise only).}
 \label{tab:lsc}
 \begin{center}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 & \multicolumn{2}{c}{\textbf{4{,}096 shots}} & \multicolumn{2}{c}{\textbf{8{,}192 shots}} \\
-\textbf{Instance} & $\LSC_\mathrm{n}$ & $\LSC_\mathrm{hw}$ & $\LSC_\mathrm{n}$ & $\LSC_\mathrm{hw}$ \\
+\textbf{Instance} & \textbf{Noise model} & \textbf{Hardware} & \textbf{Noise model} & \textbf{Hardware} \\
 \midrule
-6 low-vol   & 0.155 & 0.248 & 0.135 & 0.244 \\
-8 low-vol   & 0.181 & 0.240 & 0.163 & 0.228 \\
-8 TSLA      & 0.197 & 0.291 & 0.181 & 0.322 \\
-12 low-vol  & 0.319 & 0.550 & 0.332 & 0.585 \\
-12 high-vol & 0.425 & 0.660 & 0.431 & 0.651 \\
-16 low-vol  & 0.419 & 0.811 & 0.479 & 0.716 \\
-16 high-vol & 0.573 & 0.784 & 0.597 & 0.812 \\
+6 low-vol   & 0.149 [0.114, 0.184] & 0.308 [0.275, 0.335] & 0.150 [0.124, 0.174] & 0.291 [0.267, 0.316] \\
+8 low-vol   & 0.240 [0.210, 0.269] & 0.373 [0.346, 0.400] & 0.234 [0.213, 0.255] & 0.377 [0.358, 0.395] \\
+8 TSLA      & 0.238 [0.207, 0.266] & 0.350 [0.324, 0.377] & 0.235 [0.213, 0.257] & 0.368 [0.348, 0.387] \\
+12 low-vol  & 0.362 [0.337, 0.389] & 0.497 [0.472, 0.519] & 0.368 [0.350, 0.385] & 0.492 [0.475, 0.509] \\
+12 high-vol & 0.358 [0.332, 0.383] & 0.519 [0.492, 0.536] & 0.362 [0.344, 0.380] & 0.518 [0.500, 0.534] \\
+16 low-vol  & 0.478 [0.455, 0.499] & 0.725 [0.705, 0.737] & 0.482 [0.467, 0.497] & 0.692 [0.678, 0.703] \\
+16 high-vol & 0.480 [0.460, 0.501] & 0.711 [0.692, 0.727] & 0.480 [0.465, 0.494] & 0.707 [0.695, 0.716] \\
 \bottomrule
 \end{tabular}
 \end{center}
-\end{table}
+\end{table*}
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{fig_lsc_vs_cz_count}}
-\caption{$\LSC_\mathrm{hw}$ and $\LSC_\mathrm{n}$ against transpiled CZ
-count, seven instances on \textit{ibm\_fez}, 4{,}096 shots per point.}
+\centerline{\includegraphics[width=\columnwidth]{fig_v3_lsc_vs_cz_count}}
+\caption{LSC grows with circuit size. Hardware and noise-model LSC, each
+against the CZ count of its own compiled circuits; shots per grid point
+in parentheses. Bars: 95\% bootstrap intervals. Curves: fits to the 14
+hardware values. Points at the same gate count are spread slightly
+sideways.}
 \label{fig:cz}
 \end{figure}
 
-\subsection{The compression is loss of feasible samples}
+\subsection{The compression is loss of constraint satisfaction}
 \label{sec:feasibility}
 
 Because $L$ averages over all shots, it mixes two things: which
 bitstrings are feasible and how good the feasible ones are. The penalty
 term separates them sharply in energy. For 12 low-vol, all 924 feasible
 bitstrings lie within 0.489 of the optimum $E^*{=}{-}156.36$, while a
-bitstring one asset away from feasibility averages about $-151.8$, nine
-times the entire feasible range further away. Fig.~\ref{fig:hist} shows
+bitstring one asset away from feasibility averages about $-151.8$, a
+gap more than eight times as wide as the entire feasible range. Fig.~\ref{fig:hist} shows
 the resulting shell structure of the sampled energies.
 
 \begin{figure*}[t]
-\centerline{\includegraphics[width=\textwidth]{fig_energy_histogram_12asset_lowvol}}
-\caption{Shot-weighted energy histogram at the grid centre for 12
-low-vol (4{,}096 shots, log scale). Feasible shots form a narrow band at
-the optimum; infeasible shots fall in penalty shells. Noise moves weight
-from the feasible band into the shells. Under noise, the most frequent
-bitstring (dotted) is infeasible.}
+\centerline{\includegraphics[width=\textwidth]{fig_v3_energy_histogram_12lv}}
+\caption{Noise moves shots from the feasible band into the penalty
+shells. Shot-weighted energies at the grid centre for 12 low-vol
+(4{,}096 shots per panel, bins of width 1). The shells lie at multiples
+$(\sum_i x_i-k)^2$ of the penalty. Triangles mark the most frequent
+bitstring; two bitstrings tie in each of the upper two panels.}
 \label{fig:hist}
 \end{figure*}
 
 Splitting $L$ at the grid centre makes the effect explicit
-(Table~\ref{tab:split}). The all-shots energy rises by 3.65 from ideal
-to hardware, while the energy of feasible shots alone changes by 0.02.
-Because all feasible energies here lie within 0.489 of each other, this
-bounds how much noise can alter feasible energies rather than showing
-that it cannot; what the split does show is that essentially all of the
-change in $L$ at this point comes from the feasible fraction falling
-from 37.1\% to 28.5\%.
+(Table~\ref{tab:split}). The all-shots energy rises by 5.24 from ideal
+to hardware, while the energy of feasible shots alone changes by less
+than 0.01. Because all feasible energies here lie within 0.489 of each
+other, this bounds how much noise can alter feasible energies rather than
+showing that it cannot; what the split does show is that essentially all
+of the change in $L$ at this point comes from infeasible shots, as the
+feasible fraction falls from 58.5\% to 34.8\%.
 
 \begin{table}[htbp]
 \caption{12 low-vol at the grid centre, 4{,}096 shots.}
@@ -325,9 +389,9 @@ from 37.1\% to 28.5\%.
 \toprule
 \textbf{Condition} & \textbf{FF} & $L$ (all shots) & $L$ (feasible only) \\
 \midrule
-Ideal    & 37.1\% & $-151.21$ & $-156.14$ \\
-Noisy    & 32.6\% & $-149.52$ & $-156.14$ \\
-Hardware & 28.5\% & $-147.56$ & $-156.12$ \\
+Ideal    & 58.5\% & $-153.89$ & $-156.13$ \\
+Noisy    & 42.9\% & $-151.59$ & $-156.13$ \\
+Hardware & 34.8\% & $-148.65$ & $-156.12$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -340,36 +404,50 @@ grid point,
   L = \FF\,\bar{E}_f + (1-\FF)\,\bar{E}_i .
   \label{eq:decomp}
 \end{equation}
-If $\bar{E}_f$ and $\bar{E}_i$ vary little across the grid, $L$ is
-linear in $\FF$, $\LS(L) \approx (\bar{E}_i-\bar{E}_f)\,
-\mathrm{range}(\FF)$, and LSC reduces to a feasibility-range
-compression $1-\mathrm{range}(\FF_\mathrm{hw})/\mathrm{range}(\FF_\mathrm{ideal})$
-that uses no energies. The empirical content is therefore how constant
-the conditional means are. Across the seven instances the two quantities
-agree with Pearson $r{=}0.954$ ($p{=}0.0009$; Fig.~\ref{fig:feascomp}).
-With seven points in two size groups, the correlation mainly reflects
-the difference between $n{\le}8$ and $n{\ge}12$; within the $n{=}12$
-pair the order reverses (12 high-vol lies above the identity line and
-12 low-vol below it), indicating that the mix of infeasible shells, and
-hence $\bar{E}_i$, varies more across the grid for those instances. The mean feasible
-fraction over the grid barely changes (for 12 low-vol, 0.201, 0.200 and
-0.202 for ideal, noisy and hardware); what collapses is its spread.
-In the ideal landscape, a sharp feasibility peak near the optimum is
-what gives $L$ its range, and noise erases it (Fig.~\ref{fig:feasgrid}).
+The feasible mean $\bar{E}_f$ is nearly constant: its range over a grid is
+at most 0.5\% of the ideal span $\LS(L_\mathrm{ideal})$. The infeasible mean $\bar{E}_i$ is
+not. Its range is about as large as that of $L$ itself (for 12 low-vol, 52.7
+against 52.8 in the ideal grid), because the infeasible shots lie further
+from the constraint at some grid points than at others. The feasible
+fraction alone therefore does not determine $L$. Its range compression,
+$1-\mathrm{range}(\FF_\mathrm{hw})/\mathrm{range}(\FF_\mathrm{ideal})$,
+correlates with LSC (Pearson $r{=}0.98$ at each shot count) but is
+larger by up to 0.12 (Fig.~\ref{fig:feascomp}, diamonds).
+
+The missing part is the size of the violation. Let
+$V=\langle(\sum_i x_i-k)^2\rangle$ be the mean squared constraint
+violation over the shots at a grid point. It uses only the number of
+selected assets in each shot and no portfolio data. The range compression of $V$
+equals hardware LSC to within 0.003 in all 14 grids
+(Fig.~\ref{fig:feascomp}, circles). The reason is the penalty weight:
+across all $2^n$ bitstrings, the squared violation explains more than
+99.8\% of the variance of the QUBO energy in every instance. LSC on these
+instances thus measures how noise flattens constraint satisfaction, and it contains
+almost no information about the portfolio objective. We introduced $V$
+after seeing the new data, but the agreement follows from the energy
+structure and not from a fitted relation.
+
+Noise also reduces the feasible fraction averaged over the grid, but
+less than its spread (for 12 low-vol, a mean of 0.249, 0.238 and 0.220
+for ideal, noisy and hardware, against ranges of 0.625, 0.383 and 0.243).
+In the ideal landscape the feasible fraction has a sharp ridge along
+$\gamma$ near $\beta^*$, and noise flattens it (Fig.~\ref{fig:feasgrid}).
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.92\columnwidth]{fig_lsc_vs_feasibility_compression}}
-\caption{Hardware LSC against feasibility-range compression, which uses
-only the feasible-shot fraction per grid point. Dashed: identity line.}
+\centerline{\includegraphics[width=\columnwidth]{fig_v3_lsc_vs_violation}}
+\caption{Constraint violation alone reproduces hardware LSC. Each grid
+appears twice at the same height: once at the range compression of its
+mean squared constraint violation and once at that of its feasible
+fraction. Seven instances, both shot counts.}
 \label{fig:feascomp}
 \end{figure}
 
 \begin{figure*}[t]
-\centerline{\includegraphics[width=0.85\textwidth]{fig_feasibility_grid_16asset_highvol}}
-\caption{Feasible-shot fraction per grid point, 16 high-vol (4{,}096
-shots). The ideal landscape has a sharp feasibility peak (0.574) at
-$(\gamma^*,\beta^*)$ (star); on hardware the range collapses to
-$[0.128, 0.238]$.}
+\centerline{\includegraphics[width=\textwidth]{fig_v3_feasibility_grid_16hv}}
+\caption{Noise flattens the ridge of feasible samples. Feasible fraction
+per grid point for 16 high-vol, 4{,}096 shots. Outlined: the exact
+optimum $(\gamma^*,\beta^*)$. The range is 0.014--0.628 without noise and
+0.125--0.256 on hardware.}
 \label{fig:feasgrid}
 \end{figure*}
 
@@ -387,16 +465,29 @@ where $L_0$ is the noiseless landscape, $\bar{C}$ the cost averaged over
 all bitstrings, and $F$ a survival factor over $N$ noisy operations.
 Because the second term is constant across the grid,
 $\LS(L_\varepsilon) \approx F\,\LS(L_0)$ and $\LSC \approx 1-F$. LSC is
-thus an estimate of circuit fidelity, which decays exponentially in gate
-count, as observed. For a penalty-encoded problem, $\bar{C}$ is dominated
-by infeasible bitstrings, so the loss of fidelity appears as a loss of
-feasible samples, while feasible energies, confined to a narrow band on
-these instances, change little (Table~\ref{tab:split}). The fitted $k$ values correspond to a per-CZ
-decay of 0.26--0.30\%, the same order as two-qubit error rates reported
-for Heron devices; we do not claim a closer match, because $k$ also
-absorbs single-qubit, idle and readout error. The model assumes unital
-noise and ignores amplitude damping, which on superconducting hardware
-relaxes toward $|0\cdots0\rangle$ rather than the uniform state.
+thus an estimate of circuit fidelity, which falls with gate count, as
+observed. For a penalty-encoded problem, $\bar{C}$ is dominated by
+infeasible bitstrings, so the loss of fidelity appears as constraint
+violation, while feasible energies, confined to a narrow band on these
+instances, change little (Table~\ref{tab:split}).
+
+The grids allow a direct check. A straight-line fit of $L_\mathrm{hw}$
+against $L_\mathrm{ideal}$ over the 49 points of each grid has
+$r{=}0.97$--0.997. One minus its slope agrees with LSC to within 0.04,
+and its fixed point, the estimate of $\bar{C}$, lies within 5\% of the
+ideal span of the true mean over all bitstrings. The hardware landscapes
+are therefore close to scaled copies of the ideal ones, contracted toward
+uniform sampling. The correlation is weakest at $n{=}16$, so the match is
+not exact.
+
+The fitted $k$ corresponds to 0.18--0.20\% per CZ, the same order as
+two-qubit error rates reported for Heron devices; we do not claim a
+closer match, because $k$ also absorbs single-qubit, idle and readout
+error. The model with $F=(1-\varepsilon)^N$ has no offset, so it does not
+explain the prefactor $A\approx0.77$, and our data do not identify its
+source. The model also assumes unital noise and ignores amplitude
+damping, which on superconducting hardware relaxes toward
+$|0\cdots0\rangle$ rather than the uniform state.
 
 Equation~\eqref{eq:flatten} also explains why the optimum becomes hard
 to locate. Near the optimum $L_\varepsilon \approx L_\mathrm{min} +
@@ -409,57 +500,55 @@ grows as $F$ falls with circuit size~\cite{wang2021noise}.
 \subsection{Parameter transfer}
 \label{sec:ops}
 
-Table~\ref{tab:ops} reports OPS at both shot counts. Only 2 of 7
-instances give the same verdict; 4 flip, and 16 high-vol is violated at
-both but at different cells on opposite sides. At a grid spacing of
-0.133\,rad, individual verdicts are not reproducible.
+Table~\ref{tab:ops} reports OPS at both shot counts. The ideal minimum is
+the central cell, which is the exact optimum, in all 14 grids. The
+hardware minimum is the same cell in 11 of 14. The verdict agrees between
+shot counts for 4 of 7 instances, all of them ``holds''. The three
+exceptions, 12 low-vol, 16 low-vol and 16 high-vol, occur only at
+8{,}192 shots, and each is a shift of one step up in $\gamma$.
 
 \begin{table}[htbp]
-\caption{OPS on \textit{ibm\_fez}: ideal and hardware argmin cells
-(row, column) on the $7{\times}7$ grid.}
+\caption{OPS on \textit{ibm\_fez}: hardware argmin cells
+($\gamma$ row, $\beta$ column) on the $7{\times}7$ grid. The ideal argmin
+is the centre, (3,3), in every grid.}
 \label{tab:ops}
 \begin{center}
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-& & \multicolumn{2}{c}{\textbf{4{,}096 sh.}} & \multicolumn{2}{c}{\textbf{8{,}192 sh.}} \\
-\textbf{Instance} & \textbf{Ideal} & \textbf{HW} & \textbf{OPS} & \textbf{HW} & \textbf{OPS} \\
+& \multicolumn{2}{c}{\textbf{4{,}096 sh.}} & \multicolumn{2}{c}{\textbf{8{,}192 sh.}} \\
+\textbf{Instance} & \textbf{HW} & \textbf{OPS} & \textbf{HW} & \textbf{OPS} \\
 \midrule
-6 low-vol   & (3,3) & (3,4) & viol. & (3,3) & holds \\
-8 low-vol   & (3,3) & (3,3) & holds & (3,3) & holds \\
-8 TSLA      & (3,3) & (3,3) & holds & (3,3) & holds \\
-12 low-vol  & (4,0) & (3,3) & viol. & (4,0) & holds \\
-12 high-vol & (3,2) & (3,2) & holds & (3,1) & viol. \\
-16 low-vol  & (3,2) & (3,1) & viol. & (3,2) & holds \\
-16 high-vol & (3,3) & (3,2) & viol. & (3,4) & viol. \\
+6 low-vol   & (3,3) & holds & (3,3) & holds \\
+8 low-vol   & (3,3) & holds & (3,3) & holds \\
+8 TSLA      & (3,3) & holds & (3,3) & holds \\
+12 low-vol  & (3,3) & holds & (4,3) & viol. \\
+12 high-vol & (3,3) & holds & (3,3) & holds \\
+16 low-vol  & (3,3) & holds & (4,3) & viol. \\
+16 high-vol & (3,3) & holds & (4,3) & viol. \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-Two further checks, using no additional QPU time, sharpen this.
-First, the reference point itself was not converged at larger $n$,
-because COBYLA was run on a 4{,}096-shot estimator. Re-optimizing
-each reference point on the exact statevector expectation (8 starts,
-Nelder--Mead) lowered the energy by 0.05--0.13 at $n{\le}8$ but by 2.0,
-4.8, 10.1 and 4.4 for 12 low-vol, 12 high-vol, 16 low-vol and 16
-high-vol. For 12 and 16 low-vol, the converged optimum lies in a
-different cell from the reported ideal argmin, and against it the two
-``holds'' verdicts at 8{,}192 shots become violations. For 8 TSLA, 12
-high-vol and 16 high-vol, the converged optimum lies outside the
-measured window, so OPS cannot be evaluated from the existing data.
+These shifts are not clearly resolved. The energy at the shifted cell is
+lower than at the centre by 3.1, 0.5 and 1.6 standard errors for 12
+low-vol, 16 low-vol and 16 high-vol. Pooling the two runs reduces this to
+2.3, 0.2 and 1.0, and these values do not account for having picked the
+lowest of 49 cells. When the hardware counts are resampled, the minimum
+falls at the centre in at most 60\% of the resamples in every grid at
+$n{\ge}12$. A single
+grid argmin at this size is therefore weak evidence, whether it says
+``holds'' or ``violated''. The noise model shows the same one-step shift
+in six of its eight grids at $n{\ge}12$, so a small shift
+toward larger $\gamma$ remains possible.
 
-Second, OPS inherits the feasibility bias of $L$. In all six
-violations, the hardware argmin has more feasible shots than the ideal
-argmin (21.9--47.6\% against 20.0--45.8\%); six of six in the same
-direction gives $p\approx0.03$ (two-sided sign test). By
-Eq.~\eqref{eq:decomp} this is expected: where feasible and infeasible
-energies are well separated, a higher feasible fraction lowers $L$. We
-did not test whether the hardware argmin coincides with the
-feasibility maximum.
-A grid OPS verdict computed on $L$ therefore mixes a shift in the
-solution-quality optimum with the feasibility effect of
-Section~\ref{sec:feasibility}. Answering the transfer question requires
-measuring it on a quantity that separates the two
+The shifts also illustrate the feasibility effect in $L$. In all three,
+the shifted cell has more feasible shots than the centre (35.3, 26.9 and
+27.1\% against 34.1, 25.3 and 26.0\%), and in most grids the feasible
+fraction peaks one to three steps above the energy minimum in $\gamma$. A grid
+OPS verdict computed on $L$ tests where constraint violation is lowest.
+It does not test where the best portfolios are found. Answering the transfer
+question for solution quality requires a quantity that separates the two
 (Section~\ref{sec:protocol}).
 
 \subsection{Solution quality}
@@ -469,42 +558,42 @@ Table~\ref{tab:ar} compares the approximation ratio as computed in the
 first version with the best-feasible ratio. The first version's figures
 (hardware 0.914--0.937, a ``consistent noise cost of about 0.03'')
 measured the average shot, not the best solution obtained. The
-best-feasible ratio is $\geq0.9993$ in all 42 instance, shot-count and
+best-feasible ratio is $\geq0.9997$ in all 42 instance, shot-count and
 condition combinations, including every hardware run. The first
 version also reported the most frequent bitstring as the recommended
-portfolio; that bitstring is infeasible in 11 of 42 combinations (26\%),
-mostly under noise and at larger $n$.
+portfolio. That choice is unreliable: in 3 of 42 combinations, all on
+hardware, every most frequent bitstring is infeasible, and in 9 more, all
+at $n{=}16$, feasible and infeasible bitstrings tie at three or four
+counts.
 
 \begin{table}[htbp]
 \caption{Approximation ratio ranges over three conditions and two shot
-counts (6 combinations per instance). ``Mode inf.'': combinations whose
-most frequent bitstring is infeasible.}
+counts (6 combinations per instance), at each condition's own best cell.
+``Mode inf.'': combinations whose most frequent bitstring is infeasible,
+plus those where feasible and infeasible bitstrings tie.}
 \label{tab:ar}
 \begin{center}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Instance} & \textbf{Shot-avg.\ (v1 method)} & \textbf{Best-feasible} & \textbf{Mode inf.} \\
+\textbf{Instance} & \textbf{Shot-avg.\ (v1)} & \textbf{Best-feasible} & \textbf{Mode inf.} \\
 \midrule
-6 low-vol   & 0.905--0.945 & 1.0000--1.0000 & 0/6 \\
-8 low-vol   & 0.932--0.964 & 1.0000--1.0000 & 1/6 \\
-8 TSLA      & 0.940--0.965 & 1.0000--1.0000 & 0/6 \\
-12 low-vol  & 0.939--0.979 & 0.9999--1.0000 & 2/6 \\
-12 high-vol & 0.937--0.974 & 0.9999--1.0000 & 2/6 \\
-16 low-vol  & 0.946--0.983 & 1.0000--1.0000 & 3/6 \\
-16 high-vol & 0.951--0.980 & 0.9993--0.9999 & 3/6 \\
+6 low-vol   & 0.924--0.949 & 1.0000--1.0000 & 0 \\
+8 low-vol   & 0.944--0.970 & 1.0000--1.0000 & 0 \\
+8 TSLA      & 0.944--0.969 & 1.0000--1.0000 & 0 \\
+12 low-vol  & 0.951--0.984 & 1.0000--1.0000 & 1 \\
+12 high-vol & 0.944--0.979 & 1.0000--1.0000 & 1 \\
+16 low-vol  & 0.959--0.990 & 0.9999--1.0000 & 0 + 5 ties \\
+16 high-vol & 0.955--0.987 & 0.9998--1.0000 & 1 + 4 ties \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
 This is a weak test on these instances. Their feasible sets are nearly
-degenerate in energy: every feasible solution is within 0.31\% of the
-optimum for 12 low-vol and within 0.63--1.71\% for $n{\le}8$, so any
-feasible sample scores $\AR\geq0.98$. Best-feasible
-AR near 1 mainly shows that feasible shots were produced. For the same
-reason, the solution-quality cost of the OPS violations above, which
-is at most 0.00013 in best-feasible AR, is close to guaranteed and says
-little about transfer.
+degenerate in energy: every feasible solution is within 0.13--1.88\% of
+the optimum, so any feasible sample scores $\AR\geq0.98$. Best-feasible
+AR near 1 mainly shows that feasible shots were produced.
 
 A test that isolates QAOA's contribution asks whether the feasible
 shots favour good solutions. We use two statistics at the reference
@@ -520,40 +609,46 @@ Table~\ref{tab:sq} gives both.
 \caption{Concentration within the feasible set at the reference point,
 4{,}096\,/\,8{,}192 shots. Enrichment:
 $P(x^*|\mathrm{feasible})\binom{n}{k}$, shown only for $n{\le}8$, where the
-optimum was sampled 25--261 times; at $n{\ge}12$ it was sampled 0--7
-times. $q$: see text.}
+optimum was sampled 23--275 times; at $n{\ge}12$ it was sampled 0--7
+times. $q$: see text; its standard error is 0.005--0.013.}
 \label{tab:sq}
 \begin{center}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 & \multicolumn{2}{c}{\textbf{Enrichment}} & \multicolumn{2}{c}{$q$} \\
 \textbf{Instance} & \textbf{Ideal} & \textbf{HW} & \textbf{Ideal} & \textbf{HW} \\
 \midrule
-6 low-vol   & 0.98 / 1.05 & 1.02 / 0.81 & $-0.03$ / $+0.01$ & $-0.04$ / $-0.01$ \\
-8 low-vol   & 0.81 / 1.08 & 0.66 / 0.74 & $-0.00$ / $-0.02$ & $-0.10$ / $-0.11$ \\
-8 TSLA      & 1.10 / 0.75 & 0.80 / 0.99 & $+0.00$ / $+0.01$ & $-0.08$ / $+0.00$ \\
-12 low-vol  & -- & -- & $+0.03$ / $+0.02$ & $-0.03$ / $+0.06$ \\
-12 high-vol & -- & -- & $-0.06$ / $-0.06$ & $+0.01$ / $+0.02$ \\
-16 low-vol  & -- & -- & $+0.01$ / $+0.00$ & $+0.08$ / $-0.05$ \\
-16 high-vol & -- & -- & $-0.15$ / $-0.16$ & $-0.08$ / $-0.20$ \\
+6 low-vol   & 0.90 / 1.00 & 0.95 / 1.00 & $-.031$ / $-.006$ & $-.001$ / $-.012$ \\
+8 low-vol   & 1.05 / 1.10 & 0.81 / 0.78 & $-.013$ / $-.003$ & $-.011$ / $-.018$ \\
+8 TSLA      & 0.81 / 0.90 & 0.92 / 1.18 & $-.013$ / $+.000$ & $+.020$ / $+.026$ \\
+12 low-vol  & -- & -- & $+.001$ / $-.003$ & $-.029$ / $-.013$ \\
+12 high-vol & -- & -- & $-.007$ / $-.003$ & $-.011$ / $-.017$ \\
+16 low-vol  & -- & -- & $+.001$ / $+.001$ & $+.039$ / $+.032$ \\
+16 high-vol & -- & -- & $-.000$ / $-.003$ & $-.029$ / $-.033$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
 Even without noise, $p{=}1$ QAOA shows no preference within the
-feasible set. At $n{\le}8$ the optimum appears among feasible shots at
-0.75--1.10 times the uniform rate, and at every size the ideal $q$ lies
-between $-0.06$ and $+0.03$, except 16 high-vol, where feasible shots are
-slightly worse than uniform ($q\approx-0.15$). Hardware values are
-similar. On these instances, therefore, QAOA's only effect at the
-optimized parameters is to raise the feasible fraction, and noise acts
-by removing part of that gain; there is no concentration on good
-feasible solutions for noise to erode. A likely reason is that the
-penalty term dominates the cost Hamiltonian: for 12 low-vol, penalty
-shells are about 4.6 apart while all feasible energies lie within 0.49,
-so the phase separator acts almost entirely on constraint violation.
+feasible set. The exact statevector at $(\gamma^*,\beta^*)$ gives an
+enrichment of 0.97--1.01 and $|q|\le0.005$ for all seven instances, and
+the sampled values agree with it. Hardware $q$ is also small, at most
+0.04 in magnitude. Pooled over both runs, it differs from zero by more
+than three standard errors in four instances: feasible shots are slightly
+better than uniform for 8 TSLA and 16 low-vol, and slightly worse for 12
+low-vol and 16 high-vol. For the other three the difference is less than
+2.3 standard errors and not clearly resolved.
+
+On these instances, therefore, QAOA's only effect at the optimized
+parameters is to raise the feasible fraction. Without noise it is 2.1,
+2.3, 2.6 and 2.8 times the uniform-sampling value at $n{=}6$, 8, 12 and
+16; on hardware this gain falls to 1.8, 1.8, 1.5 and 1.3. There is no
+concentration on good feasible solutions for noise to erode. A likely
+reason is that the penalty term dominates the cost Hamiltonian: for 12
+low-vol, the first penalty shell averages about 4.6 above $E^*$ while all feasible energies lie within 0.49, so the phase separator acts
+almost entirely on constraint violation.
 
 % ============================================================
 \section{Discussion}
@@ -564,7 +659,7 @@ so the phase separator acts almost entirely on constraint violation.
 For penalty-encoded constrained problems, LSC over the all-shots
 energy is a circuit-fidelity estimate. It says how much of the output
 has been replaced by near-uniform samples, which for these problems
-means infeasible ones. It carries little information about the shape of
+means samples that violate the constraint. It carries little information about the shape of
 the landscape or the quality of feasible solutions, and it scales with
 circuit size, so it cannot be compared across circuits or devices
 without controlling for gate count. Established gate- and circuit-level
@@ -580,9 +675,9 @@ decides whether hardware-in-the-loop optimization can be skipped. Our
 results suggest four requirements for answering it on hardware:
 
 \begin{enumerate}
-  \item \emph{Exact references.} Compute the ideal landscape and fix
-        $(\gamma^*,\beta^*)$ on the exact statevector expectation, not a
-        shot-sampled estimator, and centre the search on it.
+  \item \emph{Exact references.} Fix $(\gamma^*,\beta^*)$ on the exact
+        statevector expectation, not a shot-sampled estimator, and
+        centre the search on it, as done here.
   \item \emph{A solution-quality target, on instances that have one.}
         Locate the optimum of a quantity that separates QAOA's effect
         from feasibility loss, such as $P(x^*|\mathrm{feasible})$ or
@@ -596,9 +691,9 @@ results suggest four requirements for answering it on hardware:
         same-point measurements in one session to separate shot noise
         from drift, and test displacements against the resolution
         limit $\sqrt{2\sigma_\Delta/(F\kappa)}$.
-  \item \emph{Fixed layouts.} Pin the physical qubit layout and repeat
-        on a second patch, since placement was left to the transpiler
-        here and chip-scale noise is not uniform.
+  \item \emph{Fixed layouts.} Pin the physical qubit layout, as done
+        here, and repeat on a second patch, since chip-scale noise is not
+        uniform.
 \end{enumerate}
 
 Non-unital relaxation is the mechanism most likely to move the optimum
@@ -616,29 +711,97 @@ circuit duration more closely than two-qubit error would indicate it.
         feasible-conditional quantities separately from all-shots
         energy.
   \item Report the best feasible sample, never the most frequent
-        bitstring, as the solution: the mode was infeasible in 26\% of
-        our combinations.
+        bitstring, as the solution: on hardware the mode was often
+        infeasible or tied at $n{\ge}12$.
   \item Before attributing solution-quality changes to noise, check in
         noiseless simulation that QAOA concentrates probability within
         the feasible set, and that the feasible set is not
         near-degenerate in energy.
   \item Do not trust a single grid argmin as evidence that parameters
-        transfer; repeat it at a second shot count at minimum.
+        transfer; repeat the measurement and compare the
+        energy difference with its standard error.
+  \item Check the compiled circuit against the exact expectation of the
+        stated Hamiltonian at a few parameter values before spending
+        hardware time. That check would have caught the error corrected
+        in Section~\ref{sec:v2}.
 \end{itemize}
 
 \subsection{Limitations}
 
-All results are for $p{=}1$, one device (\textit{ibm\_fez}), one family
-of single-constraint portfolio problems, and an unpinned qubit layout.
-Grid mesh matters: refining the pilot scans from $7{\times}7$ to
-$13{\times}13$ raised hardware LSC by 0.037--0.039. The two shot-count
-runs of the same instance were taken up to a month apart, so their
-differences mix shot noise with calibration drift. The feasible sets
+All results are for $p{=}1$, one device (\textit{ibm\_fez}), one set of
+qubits per instance, one day, and one family of single-constraint
+portfolio problems. The intervals cover shot noise only. The two runs of
+an instance were minutes apart, so they do not measure drift between
+days. LSC depends on the grid window and mesh, which we did not vary, so
+its absolute values apply only to this grid. The noise model was compiled separately from the hardware
+circuits and used an older calibration. The feasible sets
 of these instances are too degenerate for approximation ratio to
 discriminate solution quality, and noiseless $p{=}1$ QAOA does not
 concentrate within them, so these instances cannot test how noise
 affects solution quality beyond feasibility. At $n{\ge}12$ the optimum
 is sampled too rarely to measure its enrichment directly.
+
+% ============================================================
+\section{Corrections to Version 2}
+\label{sec:v2}
+
+\textbf{Cost layer.} Version~2~\cite{meliksetian2026v2} states that the
+cost unitary is $e^{-i\gamma H_C}$, but its circuits applied
+$R_Z(\gamma Q_{ii})$ and $R_{ZZ}(\gamma Q_{ij}/2)$. That is evolution
+under $\sum_i \tfrac12 Q_{ii} Z_i + \sum_{i<j}\tfrac14 Q_{ij} Z_iZ_j$,
+which differs from Eq.~\eqref{eq:ising} in the sign and the missing
+off-diagonal part of the $Z_i$ terms and in a factor of two in the
+$Z_iZ_j$ terms. The energies themselves were evaluated with the correct
+cost function. We confirmed the error by exact simulation of all seven
+instances: only the wrong layer reproduces the published ideal
+landscapes. It affects all 14 grids of version~2, including the April
+2026 run carried over from version~1. The error was in the shared code
+library and was corrected there on 2026-11-23, before the runs reported
+here.
+
+\textbf{Reference points.} The version~2 references came from a
+shot-sampled COBYLA search that had not converged at $n{\ge}12$. They are
+replaced by exact optima, and the $\gamma$ window now scales with $Q$.
+
+\textbf{Run dates.} Version~2 called all 4{,}096-shot runs at $n{\le}8$
+pilot runs of version~1. Only 8 low-vol was (2026-04-10); 6 low-vol ran
+on 2026-07-28 and 8 TSLA on 2026-07-30.
+
+Because the circuit, the grid centre and the window all changed, LSC
+values here should not be compared one by one with those of version~2.
+Table~\ref{tab:v2} gives the status of its main claims. The archived data of version~2 also contain grids for the
+three $n{\le}8$ instances on \textit{ibm\_pittsburgh} and
+\textit{ibm\_miami}, taken in July 2026. They used the same wrong cost layer, and
+we draw no device comparison from them.
+
+\begin{table}[htbp]
+\caption{Claims of version 2 and their status in this version.}
+\label{tab:v2}
+\begin{center}
+\begin{tabular}{@{}p{0.45\columnwidth}p{0.47\columnwidth}@{}}
+\toprule
+\textbf{Version 2 claim} & \textbf{Status} \\
+\midrule
+Hardware LSC grows from 0.23--0.32 ($n{\le}8$) to 0.72--0.81 ($n{=}16$)
+  & Growth confirmed; new values 0.29--0.38 and 0.69--0.73 \\\addlinespace
+$1-\LSC=e^{-kN_{CZ}}$, $R^2{=}0.96$ and 0.88
+  & Withdrawn: $R^2{=}0.67$ and 0.59; a prefactor is needed \\\addlinespace
+Feasible-fraction compression reproduces LSC, $r{=}0.954$
+  & Refined: $r{=}0.98$, but offset by up to 0.12; mean squared
+    violation reproduces LSC to 0.003 \\\addlinespace
+OPS verdicts agree for 2 of 7 instances; all six violations favour
+feasibility
+  & Restated: 4 of 7 agree, with three one-step shifts that are not
+    clearly resolved; all three favour feasibility \\\addlinespace
+$p{=}1$ QAOA does not concentrate within the feasible set, with 16
+high-vol worse than uniform ($q\approx-0.15$)
+  & Confirmed for all seven; the 16 high-vol exception is not reproduced \\\addlinespace
+Most frequent bitstring infeasible in 26\% of combinations
+  & Restated: 3 of 42, plus 9 ties \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
 
 % ============================================================
 \section{Changes From Version 1}
@@ -656,32 +819,38 @@ version~\cite{meliksetian2026v1} and their status.
 \textbf{Version 1 claim} & \textbf{Status} \\
 \midrule
 Hardware LSC of 0.24--0.30 is stable and can serve as a device benchmark
-  & Withdrawn: grows with CZ count; tracks feasibility loss \\
+  & Withdrawn: grows with CZ count; tracks feasibility loss \\\addlinespace
 $\OPS{=}0$: classical parameters transfer directly to hardware
-  & Not established: grid verdicts not reproducible, reference points
-    unconverged at $n{\ge}12$, verdicts biased by feasibility \\
+  & Not contradicted at $n{\le}8$; at $n{\ge}12$ one-step shifts are not
+    clearly resolved. Tests constraint violation, not solution quality \\\addlinespace
 Calibration noise model explains 44--59\% of hardware LSC; Pearson
 $r{=}0.959$ structural agreement
   & Restated: the model gives lower LSC than hardware at every point,
     i.e.\ it overestimates circuit fidelity; the 44--59\% ratio and $r$,
-    both on the all-shots energy, are withdrawn \\
+    both on the all-shots energy, are withdrawn \\\addlinespace
 Consistent noise cost of $\approx0.03$ AR units
   & Withdrawn: measured the average shot; best-feasible AR
-    $\geq0.9993$, but uninformative here \\
+    $\geq0.9997$, but uninformative here \\\addlinespace
 Feasible fraction 1.5--1.7$\times$ above random at $(\gamma^*,\beta^*)$
-  & Unchanged for the pilot instances \\
+  & Replaced: at $n{\le}8$, 2.1--2.3$\times$ in noiseless simulation and
+    1.8$\times$ on hardware with the corrected circuit \\\addlinespace
 ZNE~\cite{temme2017error, li2017efficient, giurgica2020digital}: $+7\%/+9\%/-4\%$ energy change, 3--5$\times$ uncertainty inflation
-  & Unchanged as measured; applies to the all-shots energy, not to
+  & Corrected: the version 1 values used a wrong cost observable. Rerun
+    on \textit{ibm\_fez} (2026-12-28) at the centres of the corrected grids,
+    with gate folding at 1/1.5/2/3$\times$: a linear fit closes $38\pm10\%$
+    (6 low-vol), $26\pm7\%$ (8 low-vol) and $29\pm9\%$ (8 TSLA) of the gap
+    to the noiseless energy. Quadratic and exponential fits describe the
+    data equally well and give 48--58\%, 33--69\% and 39--133\%, so the size
+    of the gain is model-dependent. Applies to the all-shots energy, not to
     solution quality \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{table}
 
-The first version's data at $n{\in}\{6,8\}$ included a $13{\times}13$
-scan at 57{,}344 shots for 6 low-vol. This version uses $7{\times}7$
-scans for all seven instances so that the comparison across $n$ uses a
-common mesh.
+The first version also included a $13{\times}13$ scan of 6 low-vol. This
+version uses $7{\times}7$ scans for all seven instances so that the
+comparison across $n$ uses a common mesh.
 
 % ============================================================
 \section{Conclusion}
@@ -689,28 +858,34 @@ common mesh.
 
 On IBM Heron hardware and for the near-degenerate portfolio instances
 studied here, noise in penalty-encoded constrained QAOA shows up almost
-entirely as loss of feasible samples. Landscape span compression
-measures that loss, grows with circuit size as circuit fidelity
-declines, and is not a device benchmark. Grid tests of
-whether classically optimized parameters transfer to hardware are not
-reproducible at practical resolutions and inherit the same feasibility
-bias. Even without noise, $p{=}1$ QAOA samples the feasible set of
-these instances almost uniformly, so best-feasible approximation ratios
-near 1 are automatic and there is no within-feasible advantage for
-noise to erode. The transfer question remains open and important;
-answering it requires instances on which QAOA concentrates within the
-feasible set, exact references, a solution-quality target separated
-from feasibility, and continuous, repeated measurement of the hardware
+entirely as loss of constraint satisfaction. Landscape span compression
+measures that loss, grows with circuit size as circuit fidelity declines,
+and is not a device benchmark. These conclusions survive the correction
+of the cost layer used in version~2; its gate-count law does not.
+The hardware energy minimum stays at or next to the exact optimum, but a
+$7{\times}7$ grid cannot settle whether it moves by one step at
+$n{\ge}12$, and the all-shots energy tests constraint violation rather
+than solution quality. Even without noise, $p{=}1$ QAOA samples the
+feasible set of these instances almost uniformly, so best-feasible
+approximation ratios near 1 are automatic and there is no
+within-feasible advantage for noise to erode. Whether parameters transfer
+for solution quality remains open; answering it requires instances on
+which QAOA concentrates within the feasible set, a target separated from
+feasibility, and continuous, repeated measurement of the hardware
 optimum, which is the subject of ongoing work.
 
 % ============================================================
 \section*{Data and Code Availability}
 
-Per-point grid data, including raw shot counts for all three conditions, are
-archived on Zenodo, \url{https://doi.org/10.5281/zenodo.23040298}. Code, result summaries and device calibration
-snapshots are at \url{https://github.com/dmeliksetian/qaoa-noise-landscape}; the
-QUBO instances and shared code are at
-\url{https://github.com/dmeliksetian/qaoa-common}.
+Per-point grid data of this version, including raw shot counts for all
+three conditions, are archived on Zenodo,
+\url{https://doi.org/10.5281/zenodo.25733208}. The version~2 data remain at
+\url{https://doi.org/10.5281/zenodo.23040298} and should be used only with
+the correction in Section~\ref{sec:v2}. Code, result summaries and device
+calibration snapshots are at
+\url{https://github.com/dmeliksetian/qaoa-noise-landscape} (tag
+\texttt{3.0.0}), and the QUBO instances and shared code are at
+\url{https://github.com/dmeliksetian/qaoa-common} (tag \texttt{0.6.3}).
 
 % ============================================================
 \section*{Acknowledgment}
@@ -828,6 +1003,12 @@ D. S. Meliksetian,
 ``Noise-induced landscape distortion in QAOA for constrained binary
 optimization: Empirical characterization on IBM quantum hardware,''
 \textit{arXiv preprint arXiv:2604.19426v1}, 2026.
+
+\bibitem{meliksetian2026v2}
+D. S. Meliksetian,
+``Landscape compression in constrained QAOA tracks feasibility loss on
+IBM Heron hardware,''
+\textit{arXiv preprint arXiv:2604.19426v2}, 2026.
 
 \end{thebibliography}
 
